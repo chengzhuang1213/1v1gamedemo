@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>回合制 1v1 对战 Demo V0.04</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <section id="mode-screen" class="select-screen">
+      <div class="title-block">
+        <p class="eyebrow">Turn Based Battle</p>
+        <h1>回合制 1v1 对战 Demo V0.04</h1>
+      </div>
+
+      <div class="mode-grid" aria-label="游戏模式选择">
+        <button id="single-mode-btn" class="mode-card" type="button">
+          <span class="character-name">单场决胜</span>
+          <span>选择1名角色，与AI随机角色进行一场1v1战斗。</span>
+        </button>
+        <button id="tournament-mode-btn" class="mode-card" type="button">
+          <span class="character-name">锦标赛</span>
+          <span>系统随机Ban 1名角色，玩家Ban 1名角色后选角，连续挑战剩余3名AI角色。</span>
+        </button>
+        <button id="custom-mode-btn" class="mode-card" type="button">
+          <span class="character-name">指定对战</span>
+          <span>玩家先选择自己的角色，再指定AI使用的角色进行一场1v1战斗。</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="select-screen" class="select-screen hidden">
+      <div class="title-block">
+        <div>
+          <p class="eyebrow">Character Select</p>
+          <h1 id="select-title">选择角色</h1>
+        </div>
+        <button id="back-mode-btn" class="secondary-button" type="button">返回模式</button>
+      </div>
+
+      <div id="select-status" class="round-status">请选择角色</div>
+
+      <div class="character-grid" aria-label="角色选择">
+        <button class="character-card" data-character="南小鸟" type="button">
+          <img class="character-avatar" src="assets/minami-kotori.png" alt="南小鸟头像">
+          <span class="character-name">南小鸟</span>
+          <span>基础属性：HP 115 / ATK 20 / DEF 11 / SPD 18</span>
+          <strong>续航战士：治愈之羽</strong>
+          <span class="skill-description">被动技能：逆境之羽。HP高于50%时SPD+3；HP低于或等于50%时ATK+3。<br>技能：治愈之羽。消耗1MP，造成140%攻击伤害，并恢复实际HP伤害的40%。<br>必杀技：奇迹之羽。消耗4MP，无视DEF吸取目标18点生命并恢复18点生命。</span>
+        </button>
+        <button class="character-card" data-character="唐可可" type="button">
+          <img class="character-avatar" src="assets/tang-keke.png" alt="唐可可头像">
+          <span class="character-name">唐可可</span>
+          <span>基础属性：HP 95 / ATK 24 / DEF 8 / SPD 25</span>
+          <strong>爆发刺客：幸运连击</strong>
+          <span class="skill-description">被动技能：极速冲刺。战斗开始SPD+12；每次自己的行动结束后SPD-3，最低13。<br>技能：幸运连击。消耗2MP，连续攻击2次；每击为100%攻击力，并独立进行30%暴击判定。<br>必杀技：绝命一刺。消耗3MP和5HP，攻击前目标DEF-3，造成150%攻击伤害；若目标生命≤12则斩杀。</span>
+        </button>
+        <button class="character-card" data-character="小原鞠莉" type="button">
+          <img class="character-avatar" src="assets/ohara-mari.png" alt="小原鞠莉头像">
+          <span class="character-name">小原鞠莉</span>
+          <span>基础属性：HP 105 / ATK 24 / DEF 9 / SPD 17</span>
+          <strong>冰火持续伤害法师：烈焰爆裂</strong>
+          <span class="skill-description">被动技能：冰火之魂。火凤/冰晶在回合结束造成真实伤害，同时存在时额外造成2真实伤害。<br>技能：烈焰爆裂。消耗1MP，造成130%攻击伤害，并附加火凤之魂+2。<br>必杀技：极寒审判。消耗3MP，造成150%攻击伤害，并附加冰晶之魂+3。</span>
+        </button>
+        <button class="character-card" data-character="黑泽黛雅" type="button">
+          <img class="character-avatar" src="assets/kurosawa-dia.png" alt="黑泽黛雅头像">
+          <span class="character-name">黑泽黛雅</span>
+          <span>基础属性：HP 115 / ATK 22 / DEF 12 / SPD 16</span>
+          <strong>剑意压制战士：居合斩</strong>
+          <span class="skill-description">被动技能：剑意。普通攻击和技能给予目标1层剑意，最多3层；每层使受到伤害+5%。<br>技能：居合斩。消耗1MP，双方DEF-1，并造成140%攻击伤害。<br>必杀技：天陨斩。消耗4MP，50%造成28伤害并自损9HP，50%造成28真实伤害。</span>
+        </button>
+        <button class="character-card" data-character="上原步梦" type="button">
+          <img class="character-avatar" src="assets/uehara-ayumu.png" alt="上原步梦头像">
+          <span class="character-name">上原步梦</span>
+          <span>基础属性：HP 100 / ATK 20 / DEF 9 / SPD 20</span>
+          <strong>护盾辅助：粉色守护</strong>
+          <span class="skill-description">被动技能：守护意志。拥有护盾时ATK+4。<br>技能：粉色守护。消耗1MP，DEF+1，并获得10点护盾；护盾被攻击打破时，对攻击者造成8点真实反伤。<br>必杀技：守护转化。消耗4MP，记录当前DEF并变为0；每损失3DEF获得1ATK，之后每回合获得护盾。</span>
+        </button>
+        <button class="character-card" data-character="矢泽妮可" type="button">
+          <img class="character-avatar" src="assets/yazawa-nico.png" alt="矢泽妮可头像">
+          <span class="character-name">矢泽妮可</span>
+          <span>基础属性：HP 90 / ATK 25 / DEF 7 / SPD 23</span>
+          <strong>随机连发爆发：妮可的微笑</strong>
+          <span class="skill-description">被动技能：偶像连发。释放技能时25%概率额外释放一次，不消耗MP；每回合最多触发一次。<br>技能：妮可的微笑。消耗2MP，随机造成130%、150%或180%攻击伤害。<br>必杀技：妮可妮可妮。消耗3MP，获得10点护盾，然后随机造成200%或250%攻击伤害。</span>
+        </button>
+      </div>
+
+      <section class="selection-info-panel" aria-live="polite">
+        <div class="selection-profile">
+          <div class="selection-emblem" id="selection-emblem">★</div>
+          <div>
+            <div class="selection-name-row">
+              <h2 id="selection-profile-name">请选择角色</h2>
+              <span id="selection-profile-number">NO.00</span>
+            </div>
+            <p id="selection-profile-role">选择一名偶像查看介绍。</p>
+            <p id="selection-profile-desc">角色介绍会显示在这里。</p>
+            <p id="selection-profile-quote"></p>
+          </div>
+        </div>
+        <div class="selection-stat-panel">
+          <button id="selection-skill-detail-btn" class="skill-icon-button" type="button" aria-label="查看技能详情">技能一览</button>
+          <div id="selection-stars" class="selection-stars"></div>
+          <div id="selection-stat-bars" class="selection-stat-bars"></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="skin-screen" class="select-screen hidden">
+      <div class="title-block">
+        <div>
+          <p class="eyebrow">Skin Select</p>
+          <h1 id="skin-title">选择皮肤</h1>
+        </div>
+        <button id="back-character-btn" class="secondary-button" type="button">返回角色</button>
+      </div>
+
+      <div id="skin-status" class="round-status">请选择皮肤</div>
+
+      <div id="skin-grid" class="skin-grid" aria-label="皮肤选择"></div>
+    </section>
+
+    <div id="character-confirm-modal" class="character-confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="character-confirm-title">
+      <div class="character-confirm-dialog">
+        <button id="character-confirm-close" class="modal-close-button" type="button" aria-label="关闭">×</button>
+        <h2 id="character-confirm-title">确认选择</h2>
+        <div class="confirm-character-card">
+          <img id="confirm-character-art" class="confirm-character-art" src="" alt="">
+          <div class="confirm-character-copy">
+            <strong id="confirm-character-name" class="character-name">-</strong>
+            <span id="confirm-character-stats" class="confirm-character-stats">-</span>
+            <p id="confirm-character-skill" class="confirm-character-skill">-</p>
+          </div>
+        </div>
+        <p id="character-confirm-text" class="confirm-question">是否确定选择？</p>
+        <div class="confirm-actions">
+          <button id="character-confirm-back" class="secondary-button" type="button">返回</button>
+          <button id="character-confirm-ok" type="button">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="skill-detail-modal" class="character-confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="skill-detail-title">
+      <div class="character-confirm-dialog skill-detail-dialog">
+        <button id="skill-detail-close" class="modal-close-button" type="button" aria-label="关闭">×</button>
+        <h2 id="skill-detail-title">技能详情</h2>
+        <div class="skill-detail-body">
+          <img id="skill-detail-icon" class="skill-detail-icon" src="" alt="">
+          <div>
+            <strong id="skill-detail-name" class="character-name">-</strong>
+            <p id="skill-detail-text">-</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="battle-screen" class="battle-screen hidden" aria-live="polite">
+      <header class="battle-header">
+        <article class="fighter-panel player-panel">
+          <div class="panel-topline">
+            <span>玩家</span>
+            <div class="name-with-avatar">
+              <img id="player-avatar" class="battle-avatar" src="" alt="">
+              <strong id="player-name">-</strong>
+            </div>
+          </div>
+          <div class="resource-row hp-row">
+            <span>HP</span>
+            <div class="resource-bar hp-bar" aria-hidden="true">
+              <div id="player-hp-fill" class="resource-fill hp-fill"></div>
+              <strong id="player-hp-text">0 / 0 HP</strong>
+            </div>
+          </div>
+          <div class="resource-row mp-row">
+            <span>MP</span>
+            <div class="resource-bar mp-bar" aria-hidden="true">
+              <div id="player-mp-fill" class="resource-fill mp-fill"></div>
+              <strong id="player-crystal">0</strong>
+            </div>
+            <div id="player-magic-crystals" class="crystal-pips"><i></i><i></i></div>
+          </div>
+          <dl class="stat-list">
+            <div><dt>攻击力</dt><dd id="player-atk">0</dd></div>
+            <div><dt>防御力</dt><dd id="player-def">0</dd></div>
+            <div><dt>速度</dt><dd id="player-spd">0</dd></div>
+            <div><dt>状态</dt><dd id="player-status">正常</dd></div>
+          </dl>
+          <div class="skill-panel">
+            <h2>技能</h2>
+            <p id="player-skill">-</p>
+          </div>
+        </article>
+
+        <div class="battle-center">
+          <span>回合</span>
+          <strong id="round-number-display">1</strong>
+          <b>VS</b>
+          <div class="battle-center-actions">
+            <button id="restart-btn" class="battle-reset-button" type="button">重选</button>
+            <button id="battle-home-btn" class="battle-reset-button" type="button">返回主页</button>
+          </div>
+        </div>
+
+        <article class="fighter-panel ai-panel">
+          <div class="panel-topline">
+            <span>AI</span>
+            <div class="name-with-avatar">
+              <img id="ai-avatar" class="battle-avatar" src="" alt="">
+              <strong id="ai-name">-</strong>
+            </div>
+          </div>
+          <div class="resource-row hp-row">
+            <span>HP</span>
+            <div class="resource-bar hp-bar" aria-hidden="true">
+              <div id="ai-hp-fill" class="resource-fill hp-fill"></div>
+              <strong id="ai-hp-text">0 / 0 HP</strong>
+            </div>
+          </div>
+          <div class="resource-row mp-row">
+            <span>MP</span>
+            <div class="resource-bar mp-bar" aria-hidden="true">
+              <div id="ai-mp-fill" class="resource-fill mp-fill"></div>
+              <strong id="ai-crystal">0</strong>
+            </div>
+            <div id="ai-magic-crystals" class="crystal-pips"><i></i><i></i></div>
+          </div>
+          <dl class="stat-list">
+            <div><dt>攻击力</dt><dd id="ai-atk">0</dd></div>
+            <div><dt>防御力</dt><dd id="ai-def">0</dd></div>
+            <div><dt>速度</dt><dd id="ai-spd">0</dd></div>
+            <div><dt>状态</dt><dd id="ai-status">正常</dd></div>
+          </dl>
+          <div class="skill-panel">
+            <h2>技能</h2>
+            <p id="ai-skill">-</p>
+          </div>
+        </article>
+      </header>
+
+      <div id="round-status" class="round-status">请选择本回合行动</div>
+
+      <div class="battle-stage">
+        <div id="battle-commentary" class="battle-commentary"></div>
+        <div class="stage-fighter stage-player">
+          <img id="player-full-art" class="card-full-art" src="" alt="">
+        </div>
+        <div class="stage-fighter stage-ai">
+          <img id="ai-full-art" class="card-full-art" src="" alt="">
+        </div>
+      </div>
+
+      <div id="result-banner" class="result-banner hidden"></div>
+      <div id="tournament-log-actions" class="tournament-log-actions hidden">
+        <button id="continue-after-log-btn" type="button">继续下一战</button>
+      </div>
+
+      <div id="tournament-modal" class="tournament-modal hidden" role="dialog" aria-modal="true" aria-labelledby="tournament-modal-title">
+        <div class="tournament-dialog">
+          <h2 id="tournament-modal-title">本轮胜利！</h2>
+          <img id="tournament-result-image" class="tournament-result-image hidden" src="" alt="">
+          <p id="tournament-modal-text">是否继续下一战？</p>
+          <div class="tournament-actions">
+            <button id="view-log-btn" class="secondary-button" type="button">查看本场战斗日志</button>
+            <button id="continue-tournament-btn" type="button">继续</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="controls" aria-label="玩家操作">
+        <button id="attack-btn" type="button">攻击</button>
+        <button id="defend-btn" type="button">防御</button>
+        <button id="skill-btn" type="button">释放技能</button>
+        <button id="ultimate-btn" type="button">必杀技</button>
+      </section>
+
+      <section class="log-panel">
+        <div class="log-header">
+          <h2>战斗日志</h2>
+          <div id="round-actions" class="round-actions">本回合行动：等待选择</div>
+          <div class="log-pager" aria-label="战斗日志翻页">
+            <button id="log-prev-btn" type="button">前一回合</button>
+            <span id="log-page-label">-</span>
+            <button id="log-next-btn" type="button">后一回合</button>
+          </div>
+        </div>
+        <div id="battle-log" class="battle-log" aria-live="polite"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
